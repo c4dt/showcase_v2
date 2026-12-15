@@ -123,3 +123,19 @@ describe("hashchange event", () => {
     expect(stateStore.get("filter-search")!.value).toBe("bar");
   });
 });
+
+describe("router navigation", () => {
+  test("updates filterState when the router changes the hash without a hashchange event", async () => {
+    const router = useRouter();
+    history.replaceState(null, "", "/");
+    await router.replace("/");
+    await mountSuspended(TestComponent);
+    await nextTick();
+    expect(stateStore.get("filter-search")!.value).toBe("");
+    // Unlike a link click or manual edit, this fires no `hashchange` event.
+    await router.replace({ path: "/", hash: "#search=baz" });
+    await nextTick();
+    expect(stateStore.get("filter-search")!.value).toBe("baz");
+    await router.replace("/");
+  });
+});

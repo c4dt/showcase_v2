@@ -24,8 +24,13 @@ const { useRuntimeConfigMock } = vi.hoisted(() => {
   };
 });
 
-mockNuxtImport("useRuntimeConfig", () => {
-  return useRuntimeConfigMock;
+// Nuxt itself needs the real runtime config (e.g. `app.baseURL` for the router),
+// so only override the public values under test.
+mockNuxtImport<typeof useRuntimeConfig>("useRuntimeConfig", (original) => {
+  return (...args) => {
+    const config = original(...args);
+    return { ...config, public: { ...config.public, ...useRuntimeConfigMock().public } };
+  };
 });
 
 const projects = [
