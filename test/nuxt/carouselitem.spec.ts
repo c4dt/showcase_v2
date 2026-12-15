@@ -21,7 +21,7 @@ describe("CarouselItem", () => {
         }
       }
     });
-    expect(wrapper.find(`img[src=${project.logo}][alt=${project.title}]`).exists()).toBe(true);
+    expect(wrapper.find(`img[src="${project.logo}"][alt="${project.title}"]`).exists()).toBe(true);
     expect(wrapper.find("[data-testid='header']").text()).toBe(project.title);
     expect(wrapper.find("[data-testid='body']").text()).toBe(project.descriptionDisplay);
   });
@@ -37,6 +37,6 @@ describe("CarouselItem", () => {
         }
       }
     });
-    expect(wrapper.find(`a[href$=projects/${project.id}]`).exists()).toBe(true);
+    expect(wrapper.find(`a[href$="projects/${project.id}"]`).exists()).toBe(true);
   });
 });
