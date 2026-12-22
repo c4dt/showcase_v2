@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { gotoHydrated } from "./utils";
 
 test.describe("search box", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoHydrated(page, "/");
   });
 
   test("focuses on search box in navigation bar when home page is loaded", async ({ page }) => {
@@ -19,7 +20,7 @@ test.describe("search box", () => {
 
   test("updates URL when search box is cleared", async ({ page }) => {
     const text = "toto";
-    await page.goto(`/#search=${text}`, { waitUntil: "networkidle" });
+    await gotoHydrated(page, `/#search=${text}`);
     const searchBox = page.getByRole("textbox", { name: "Search" }).filter({ visible: true }).first();
     await searchBox.clear();
     await page.waitForURL("/");
@@ -65,8 +66,8 @@ test.describe("search box", () => {
 
 test.describe("search from project page", () => {
   test("navigates to homepage when searching from a project page", async ({ page }) => {
-    // networkidle is needed here
-    await page.goto("/projects/eid-demo", { waitUntil: "networkidle" });
+    // hydration is needed here
+    await gotoHydrated(page, "/projects/eid-demo");
     await expect(page).toHaveURL(/\/projects\/eid-demo/);
 
     const searchBox = page.getByRole("textbox", { name: "Search" }).filter({ visible: true }).first();
@@ -82,7 +83,7 @@ test.describe("search relevance", () => {
     // eid-demo: description mentions ledger (relevance score 1), sortKey=8 (incubated)
     // Old code (no relevance ranking) would sort by sortKey → eid-demo first
     // New code ranks by relevance first → eid-ledger first
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoHydrated(page, "/");
     const searchBox = page.getByRole("textbox", { name: "Search" }).filter({ visible: true }).first();
     await searchBox.fill("ledger");
     await page.waitForURL("/#search=ledger");

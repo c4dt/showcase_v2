@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { gotoHydrated } from "./utils";
 
 test.describe("filter hash — loading from URL", () => {
   test("loading /#search=blockchain restores search input", async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe("filter hash — loading from URL", () => {
 
 test.describe("filter hash — updating URL from interactions", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoHydrated(page, "/");
   });
 
   test("typing in search updates URL hash", async ({ page }) => {
@@ -41,8 +42,8 @@ test.describe("filter hash — updating URL from interactions", () => {
 
 test.describe("advanced search visibility", () => {
   test("clicking a project tag shows the advanced filters section", async ({ page }) => {
-    // Networkidle is needed here
-    await page.goto("/", { waitUntil: "networkidle" });
+    // Hydration is needed here
+    await gotoHydrated(page, "/");
     const advancedSection = page.locator('[data-testid="advanced-filters"]');
     await expect(advancedSection).toBeHidden();
 

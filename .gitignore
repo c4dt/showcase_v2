@@ -32,3 +32,6 @@ bun.lockb
 /playwright/.auth/
 
 .claude
+
+# Devbox
+.devbox

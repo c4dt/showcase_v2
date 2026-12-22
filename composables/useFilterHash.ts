@@ -8,8 +8,8 @@ export function useFilterHash() {
   const status = useState<string>("filter-status", () => "");
   const tags = useState<string[]>("filter-tags", () => []);
 
-  function syncFromHash() {
-    const parsed = deserializeHash(window.location.hash);
+  function applyHash(hash: string) {
+    const parsed = deserializeHash(hash);
     search.value = parsed.search;
     lab.value = parsed.lab;
     category.value = parsed.category;
@@ -36,10 +36,24 @@ export function useFilterHash() {
     { deep: true }
   );
 
+  function syncFromHash() {
+    applyHash(window.location.hash);
+  }
+
   onMounted(() => {
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
   });
+
+  // Router navigations don't fire `hashchange`. In particular, Nuxt hydrates a
+  // prerendered page on its hash-less path and only restores the real URL
+  // afterwards, so the hash isn't there yet when `onMounted` runs. The route is
+  // updated before the address bar, hence read the hash from the route here.
+  const route = useRoute();
+  watch(
+    () => route.hash,
+    (hash) => applyHash(hash)
+  );
 
   onUnmounted(() => {
     window.removeEventListener("hashchange", syncFromHash);
